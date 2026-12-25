@@ -1,77 +1,119 @@
 """Vistas estándar K5 (/v1/salud, /v1/diagnostico, contrato /v1/simular)."""
 
+import logging
 import os
-import time
+import re
 import subprocess
+from collections import Counter
+
 from django.conf import settings
 from django.db import connection
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
+from django.utils import timezone
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
-from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiResponse
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 
 from comercial_kit import __version__ as KIT_VERSION
-from comercial_kit.models import Parametro, Aviso
+from comercial_kit import salud
+from comercial_kit.authentication import RequiereLectura
+from comercial_kit.models import Aviso, Parametro
+
+logger = logging.getLogger("comercial_kit.salud")
+
+OCULTO = "[oculto]"
+CLAVES_SENSIBLES = ("token", "clave", "secreto", "password")
+
+RespuestaSalud = inline_serializer(
+    name="Salud",
+    fields={
+        "estado": serializers.ChoiceField(choices=["ok", "degradado", "caido"]),
+        "bd": serializers.ChoiceField(choices=["ok", "caida"]),
+        "version": serializers.CharField(),
+        "hora": serializers.DateTimeField(),
+    },
+)
 
 
 class SaludView(APIView):
-    """GET /v1/salud: chequeo de vitalidad, conexión a BD y latencias (K5)."""
+    """GET /v1/salud: abierta, sin detalle de errores (K5).
 
+    `degradado` (una fuente no responde) sigue dando 200: reiniciar el contenedor no arregla otro servicio.
+    """
+
+    authentication_classes: list = []  # con la base caída no se puede comprobar un token
     permission_classes = [AllowAny]
 
     @extend_schema(
         summary="Verificación de salud del servicio",
-        description="Evalúa estado del proceso, base de datos y fuentes externas.",
-        responses={200: OpenApiResponse(description="Servicio saludable"), 503: OpenApiResponse(description="Servicio degradado")},
+        description=(
+            "`ok`: todo responde. `degradado`: una fuente externa no responde. `caido`: la base de datos no "
+            "responde. El estado de las fuentes tiene 60 segundos de antigüedad como máximo."
+        ),
+        responses={
+            200: OpenApiResponse(RespuestaSalud, description="Funciona (`ok` o `degradado`)"),
+            503: OpenApiResponse(RespuestaSalud, description="La base de datos no responde (`caido`)"),
+        },
     )
     def get(self, request):
-        db_status = "ok"
-        db_latency = 0.0
-        is_healthy = True
+        bd = self._base_responde()
+        if not bd:
+            estado = "caido"
+        elif all(fuente.get("estado") == salud.OK for fuente in salud.estado_fuentes().values()):
+            estado = "ok"
+        else:
+            estado = "degradado"
+        return Response(
+            {
+                "estado": estado,
+                "bd": "ok" if bd else "caida",
+                "version": getattr(settings, "SERVICE_VERSION", "1.0.0"),
+                "hora": timezone.localtime().isoformat(timespec="seconds"),
+            },
+            status=status.HTTP_200_OK if bd else status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
-        t0 = time.perf_counter()
+    def _base_responde(self) -> bool:
         try:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1;")
                 cursor.fetchone()
-            db_latency = round((time.perf_counter() - t0) * 1000, 2)
-        except Exception as e:
-            db_status = f"error: {str(e)}"
-            is_healthy = False
+        except Exception as error:
+            logger.error("Salud: la base no responde. %s", error)
+            return False
+        return True
 
-        sources_status = {}
-        # Evaluar fuentes si están registradas en el servicio
-        evaluador_fuentes = getattr(settings, "HEALTH_CHECK_SOURCES_FN", None)
-        if callable(evaluador_fuentes):
-            try:
-                sources_status = evaluador_fuentes()
-            except Exception as e:
-                sources_status = {"error": str(e)}
 
-        payload = {
-            "status": "ok" if is_healthy else "degraded",
-            "servicio": getattr(settings, "SERVICE_NAME", "comercial"),
-            "timestamp": time.time(),
-            "db": {
-                "status": db_status,
-                "latency_ms": db_latency,
-            },
-            "fuentes": sources_status,
-        }
+def _parametros_visibles() -> dict:
+    visibles = {}
+    for p in Parametro.objects.all():
+        sensible = any(palabra in p.clave.lower() for palabra in CLAVES_SENSIBLES) or "op://" in p.valor
+        visibles[p.clave] = OCULTO if sensible else p.valor_casteado()
+    return visibles
 
-        http_status = status.HTTP_200_OK if is_healthy else status.HTTP_503_SERVICE_UNAVAILABLE
-        return Response(payload, status=http_status)
+
+def _avisos_criticos() -> list[dict]:
+    avisos = list(
+        Aviso.objects.filter(nivel=Aviso.NIVEL_CRITICO)
+        .order_by("-creado_en")[:5]
+        .values("codigo", "objeto", "mensaje", "creado_en", "estado")
+    )
+    for aviso in avisos:
+        aviso["mensaje"] = re.sub(r"op://\S+", OCULTO, aviso["mensaje"])
+    return avisos
 
 
 class DiagnosticoView(APIView):
-    """GET /v1/diagnostico: metadata de versiones, parámetros vigentes y avisos (K5)."""
+    """GET /v1/diagnostico: versiones, fuentes, parámetros y avisos; pide token de lectura (K5)."""
 
-    permission_classes = [AllowAny]
+    permission_classes = [RequiereLectura]
 
     @extend_schema(
         summary="Diagnóstico técnico del servicio",
-        description="Retorna versiones de kit y servicio, commit git, parámetros activos y avisos críticos recientes.",
+        description="Versiones, commit, estado de las fuentes, parámetros sin secretos y avisos abiertos.",
+        responses={200: OpenApiTypes.OBJECT},
     )
     def get(self, request):
         commit = os.environ.get("GIT_COMMIT", "")
@@ -80,31 +122,17 @@ class DiagnosticoView(APIView):
                 commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
             except Exception:
                 commit = "desconocido"
-
-        # Parámetros vigentes (filtrando referencias sensibles)
-        params = {}
-        for p in Parametro.objects.all():
-            val = p.valor
-            if "secreto" in p.clave.lower() or "token" in p.clave.lower() or "password" in p.clave.lower() or val.startswith("op://"):
-                params[p.clave] = "op://***[OCULTO]***"
-            else:
-                params[p.clave] = p.valor_casteado()
-
-        # Últimos avisos críticos
-        criticos = list(
-            Aviso.objects.filter(nivel=Aviso.NIVEL_CRITICO)
-            .order_by("-creado_en")[:5]
-            .values("codigo", "objeto", "mensaje", "creado_en", "estado")
-        )
-
+        abiertos = Counter(Aviso.objects.filter(estado=Aviso.ESTADO_ABIERTO).values_list("nivel", flat=True))
         return Response({
             "servicio": getattr(settings, "SERVICE_NAME", "comercial"),
             "version": getattr(settings, "SERVICE_VERSION", "1.0.0"),
             "commit": commit,
             "kit_version": KIT_VERSION,
             "public_host": os.environ.get("PUBLIC_HOST", "localhost"),
-            "parametros_vigentes": params,
-            "ultimos_avisos_criticos": criticos,
+            "fuentes": salud.estado_fuentes(),
+            "parametros_vigentes": _parametros_visibles(),
+            "avisos_abiertos": {n: abiertos[n] for n in (Aviso.NIVEL_INFO, Aviso.NIVEL_AVISO, Aviso.NIVEL_CRITICO)},
+            "ultimos_avisos_criticos": _avisos_criticos(),
         })
 
 
