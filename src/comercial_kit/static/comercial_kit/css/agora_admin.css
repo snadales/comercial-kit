@@ -1,0 +1,131 @@
+/* Administrador de Django con los tokens de Agora: se cambian sus variables y se ajusta lo que no las usa. */
+html:root, html[data-theme="light"], html[data-theme="dark"] {
+  --primary: var(--accent);
+  --secondary: var(--surface);
+  --primary-fg: var(--on-accent);
+  --body-fg: var(--ink);
+  --body-bg: var(--bg);
+  --body-quiet-color: var(--ink-3);
+  --body-medium-color: var(--ink-2);
+  --body-loud-color: var(--ink);
+  --header-color: var(--ink-2);
+  --header-branding-color: var(--ink);
+  --header-bg: var(--surface);
+  --header-link-color: var(--accent-text);
+  --breadcrumbs-fg: var(--ink-3);
+  --breadcrumbs-link-fg: var(--accent-text);
+  --breadcrumbs-bg: var(--bg);
+  --link-fg: var(--accent-text);
+  --link-hover-color: var(--accent-text);
+  --link-selected-fg: var(--accent-text);
+  --hairline-color: var(--line);
+  --border-color: var(--line);
+  --error-fg: var(--crit);
+  --message-info-bg: var(--surface);
+  --message-debug-bg: var(--surface);
+  --message-success-bg: var(--surface);
+  --message-warning-bg: var(--surface);
+  --message-error-bg: var(--surface);
+  --darkened-bg: var(--surface);
+  --selected-bg: var(--bg);
+  --selected-row: var(--bg);
+  --button-fg: var(--on-accent);
+  --button-bg: var(--accent);
+  --button-hover-bg: var(--accent-text);
+  --default-button-bg: var(--accent);
+  --default-button-hover-bg: var(--accent-text);
+  --close-button-bg: var(--ink-3);
+  --close-button-hover-bg: var(--ink-2);
+  --delete-button-bg: var(--crit);
+  --delete-button-hover-bg: var(--crit);
+  --object-tools-fg: var(--accent-text);
+  --object-tools-bg: var(--surface);
+  --object-tools-hover-bg: var(--bg);
+  --font-family-primary: var(--font-body);
+  --font-family-monospace: var(--font-mono);
+}
+/* Django también define --accent, con más peso que los tokens cuando el tema es claro */
+html[data-theme="light"] { --accent: var(--p-ultramar); }
+
+body { font-variant-numeric: tabular-nums; font-size: var(--type-small); }
+:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px; }
+h1, h2, h3, .module h2, .module caption, .inline-group h2 { font-family: var(--font-display); font-weight: var(--weight-bold); }
+#content > h1 { font-size: var(--type-h2); color: var(--ink); }
+#content > h2 { font-size: var(--type-h3); color: var(--ink-2); }
+
+#header { padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--line); gap: var(--space-4); align-items: center; }
+#branding { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+#site-name { margin: 0; }
+.ak-servicio { margin: 0; color: var(--ink-2); font: var(--weight-semibold) var(--type-small)/1.4 var(--font-display); }
+#user-tools { font-size: var(--type-small); text-transform: none; letter-spacing: 0; }
+#user-tools a, #logout-form button { display: inline-flex; align-items: center; min-height: var(--size-touch); border-bottom: 0; color: var(--accent-text); font-size: var(--type-small); text-transform: none; }
+#user-tools .theme-toggle { display: none; }
+#user-tools .ak-tema { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 0 var(--space-3); }
+.ak-tema select { width: auto; min-height: var(--size-touch); height: var(--size-touch); }
+div.breadcrumbs { border-bottom: 1px solid var(--line); font-size: var(--type-small); }
+div.breadcrumbs a { text-decoration: underline; }
+
+.module { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.module h2, .module caption, .inline-group h2, #changelist-filter h2 { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); font-size: var(--type-body); text-transform: none; letter-spacing: 0; }
+.module caption a.section:link, .module caption a.section:visited { color: var(--accent-text); }
+.module .current-app .section:link, .module .current-app .section:visited { color: var(--accent-text); }
+#nav-sidebar { background: var(--surface); border-right: 1px solid var(--line); }
+#nav-sidebar .current-model { background: var(--bg); }
+.toggle-nav-sidebar { background: var(--surface); }
+table thead th, thead th a:link, thead th a:visited, .calendar caption { color: var(--ink-3); }
+table thead th { background: var(--surface); font-size: var(--type-small); text-transform: none; letter-spacing: 0; }
+td, th { font-size: var(--type-small); line-height: 1.5; }
+tr:nth-child(even), .row2 { background: var(--surface); }
+.help, p.help, form p.help, div.help, form div.help, form div.help li, .small, .mini, .quiet, .timelink, .datetime, p.date, .file-upload, label, .aligned label { font-size: var(--type-small); }
+.help, p.help, form p.help, div.help, form div.help { color: var(--ink-3); }
+
+input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, .vTextField { min-height: var(--size-touch); border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font-size: var(--type-body); font-family: var(--font-body); }
+input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; accent-color: var(--accent); }
+.errors :is(input, select, textarea) { border: 2px solid var(--crit); }
+.button, input[type="submit"], input[type="button"], .submit-row input, #changelist .actions .button, #changelist #toolbar form input[type="submit"] {
+  height: auto;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--weight-bold) var(--type-button)/1.2 var(--font-display);
+}
+.button.default, input[type="submit"].default, .submit-row input.default, .login .submit-row input { border-color: transparent; background: var(--accent); color: var(--on-accent); text-transform: none; }
+a.deletelink, .submit-row a.deletelink, .delete-confirmation form input[type="submit"] { height: auto; min-height: var(--size-touch); padding: var(--space-3) var(--space-4); border: 1px solid var(--crit); border-radius: var(--radius-md); background: var(--surface); color: var(--crit); font: var(--weight-bold) var(--type-button)/1.2 var(--font-display); }
+.object-tools a:link, .object-tools a:visited { display: inline-flex; align-items: center; min-height: var(--size-touch); padding: 0 var(--space-4); border: 1px solid var(--line-control); border-radius: var(--radius-md); background-color: var(--surface); color: var(--accent-text); font-size: var(--type-small); font-weight: var(--weight-medium); text-transform: none; letter-spacing: 0; }
+#changelist .actions { background: var(--surface); }
+#changelist .actions select { height: var(--size-touch); }
+#changelist-filter { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+#changelist-filter a, #changelist-filter summary { font-size: var(--type-small); min-height: 24px; }
+#changelist #toolbar, #changelist-form .paginator, .paginator { background: var(--surface); font-size: var(--type-small); }
+ul.messagelist li { border: 1px solid var(--line-control); border-left: 4px solid var(--ok); background-color: var(--surface); color: var(--ink); font-size: var(--type-body); }
+ul.messagelist li.warning { border-left-color: var(--warn); }
+ul.messagelist li.error { border-left-color: var(--crit); }
+ul.messagelist li.info { border-left-color: var(--info); }
+.errornote { border: 1px solid var(--crit); border-left-width: 4px; border-radius: var(--radius-md); background: var(--surface); color: var(--crit); font-size: var(--type-body); }
+ul.errorlist li { font-size: var(--type-small); }
+.login #container { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: none; }
+.login #header { background: var(--surface); padding: var(--space-4); }
+.login #header h1 { color: var(--ink); }
+
+/* Partes del administrador con reglas propias de más peso */
+.module#changelist, #changelist.module { border: 0; border-radius: 0; overflow: visible; }
+#changelist #changelist-search .actions, #changelist .changelist-form-container { min-width: 0; }
+#changelist #toolbar form #searchbar, #changelist .actions select, #nav-filter { min-height: var(--size-touch); border: 1px solid var(--line-control); background: var(--surface); color: var(--ink); font-size: var(--type-body); }
+#changelist .actions .button, #changelist #toolbar form input[type="submit"] { box-shadow: none; }
+#changelist .actions span.action-counter, #changelist .actions span.all, #changelist .actions span.clear, #changelist .actions span.question { font-size: var(--type-small) !important; }
+.submit-row { align-items: center; }
+.submit-row input, .submit-row input.default, .submit-row a.deletelink { width: auto; min-width: 0; height: auto; margin: 0; padding: var(--space-2) var(--space-4); font-weight: var(--weight-bold); }
+.submit-row a.deletelink { display: inline-flex; align-items: center; }
+::placeholder { color: var(--ink-3) !important; opacity: 1; }
+.object-tools a.addlink, .object-tools a.viewsitelink { background-image: none; }
+.submit-row a.deletelink { box-sizing: border-box; min-height: var(--size-touch); line-height: inherit; }
+.object-tools { margin-bottom: var(--space-3); }
+.module .form-row, .aligned .form-row { box-sizing: border-box; padding-right: var(--space-3); padding-left: var(--space-3); }
+@media (max-width: 767px) {
+  .form-row :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; }
+  .form-row .flex-container, .form-row .flex-container > * { min-width: 0; max-width: 100%; }
+}
+input[type="submit"], .submit-row input { text-transform: none; }

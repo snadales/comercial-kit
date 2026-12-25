@@ -1,11 +1,11 @@
-{% load static %}
+{% load static comercial_kit %}{% kit_marca as marca %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{% if marca == 'agora' %}es-CL{% else %}es{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Navarino | Servicios Comerciales{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'comercial_kit/css/navarino_admin.css' %}">
+  <title>{% block title %}{% if marca == 'agora' %}Agora{% else %}Navarino | Servicios Comerciales{% endif %}{% endblock %}</title>
+  {% if marca == 'agora' %}{% include "comercial_kit/_cabeza_agora.html" %}{% else %}  <link rel="stylesheet" href="{% static 'comercial_kit/css/navarino_admin.css' %}">
   <style>
     :root {
       --nav-surface: #0A1118;
@@ -51,9 +51,16 @@
       font-size: 13px;
     }
   </style>
-  {% block extra_head %}{% endblock %}
+  {% endif %}{% block extra_head %}{% endblock %}
 </head>
-<body>
+{% if marca == 'agora' %}<body class="ak">
+  <a class="ak-saltar" href="#contenido">Saltar al contenido</a>
+  <header class="ak-barra">
+    <div class="ak-barra-cabeza">
+      <a class="ak-marca" href="/">{% include "comercial_kit/_lockup.html" %}</a>
+      <button type="button" class="ak-boton ak-boton--secundario ak-boton-menu" data-ak-menu aria-controls="ak-menu" aria-expanded="false">{% kit_icono "menu" %}<span>Menú</span></button>
+    </div>
+    <div class="ak-menu" id="ak-menu">{% else %}<body>
   <header class="nav-header">
     <div class="brand">
       <a href="/">
@@ -63,18 +70,21 @@
              class="logo">
       </a>
     </div>
-    <nav class="nav-links">
+    {% endif %}<nav class="{% if marca == 'agora' %}ak-nav" aria-label="Principal{% else %}nav-links{% endif %}">
       {% block nav_links %}{% endblock %}
     </nav>
-  </header>
+  {% if marca == 'agora' %}  {% include "comercial_kit/_tema.html" %}
+    </div>
+  {% endif %}</header>
 
-  <main class="nav-container">
-    {% block content %}{% endblock %}
+  <main class="{% if marca == 'agora' %}ak-contenido" id="contenido" tabindex="-1{% else %}nav-container{% endif %}">
+    {% if marca == 'agora' %}{% block mensajes %}{% include "comercial_kit/_mensajes.html" %}{% endblock %}{% endif %}{% block content %}{% endblock %}
   </main>
 
-  <footer class="nav-footer">
-    {% block footer %}Navarino Servicios Comerciales &copy; 2026{% endblock %}
+  <footer class="{% if marca == 'agora' %}ak-pie{% else %}nav-footer{% endif %}">
+    {% block footer %}{% if marca == 'agora' %}Agora{% else %}Navarino Servicios Comerciales &copy; 2026{% endif %}{% endblock %}
   </footer>
+  {% if marca == 'agora' %}<script src="{% static 'comercial_kit/js/agora.js' %}" defer></script>{% endif %}
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

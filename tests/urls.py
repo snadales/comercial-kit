@@ -33,9 +33,12 @@ class VistaError500(APIView):
         raise RuntimeError("Error forzado no controlado para prueba 500")
 
 
+admin.site.site_header = "Servicio de ejemplo"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("v1/", include("comercial_kit.urls")),
+    path("", include("comercial_kit.urls_desarrollo")),
     path("v1/schema", SpectacularAPIView.as_view(), name="schema"),
     path("v1/docs", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     # Endpoints de prueba

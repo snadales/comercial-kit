@@ -1,0 +1,4 @@
+{% load comercial_kit %}{% comment %}valor · base: con qué se estimó. Un valor calculado se escribe sin este componente.{% endcomment %}<details class="ak-dato">
+  <summary>{% if valor %}<span class="ak-dato-valor">{{ valor }}</span> {% endif %}{% kit_estado "estimado" %}<span class="ak-solo-lector">, ver con qué se estimó</span></summary>
+  <p>{{ base }}</p>
+</details>

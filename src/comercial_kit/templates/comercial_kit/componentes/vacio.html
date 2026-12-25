@@ -1,0 +1,6 @@
+{% load comercial_kit %}{% comment %}titulo · texto · icono · accion y url: una sola{% endcomment %}<div class="ak-vacio">
+  {% kit_icono icono|default:"buscar" %}
+  <h2>{{ titulo }}</h2>
+  {% if texto %}<p>{{ texto }}</p>{% endif %}
+  {% if url %}<a class="ak-boton" href="{{ url }}">{{ accion }}</a>{% endif %}
+</div>
