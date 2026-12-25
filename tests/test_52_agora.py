@@ -229,3 +229,12 @@ def test_paginacion_conserva_los_filtros(rf):
 @pytest.mark.parametrize("tags,nivel", [("error", "critica"), ("extra warning", "alerta"), ("success", "exito"), ("", "info")])
 def test_nivel_de_mensaje(tags, nivel):
     assert _pinta("{{ t|kit_nivel_mensaje }}", t=tags) == nivel
+
+
+def test_mensajes_con_su_icono_y_sin_parrafos_vacios():
+    from django.contrib.messages.storage.base import Message
+
+    html = render_to_string("comercial_kit/_mensajes.html", {"messages": [Message(40, "No se guardó"), Message(25, "Listo")]})
+    assert "ak-aviso--critica" in html and "ak-aviso--exito" in html and 'role="alert"' in html
+    solo_titulo = render_to_string("comercial_kit/componentes/aviso.html", {"nivel": "info", "titulo": "Listo"})
+    assert "<p></p>" not in solo_titulo

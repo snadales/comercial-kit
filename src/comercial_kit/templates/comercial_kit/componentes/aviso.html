@@ -1,4 +1,4 @@
 {% load comercial_kit %}{% comment %}nivel: info, exito, alerta o critica · titulo · texto{% endcomment %}<div class="ak-aviso ak-aviso--{{ nivel }}" role="{% if nivel == 'critica' %}alert{% else %}status{% endif %}">
   {% kit_icono nivel %}
-  <div>{% if titulo %}<p class="ak-aviso-titulo">{{ titulo }}</p>{% endif %}<p>{{ texto }}</p></div>
+  <div>{% if titulo %}<p class="ak-aviso-titulo">{{ titulo }}</p>{% endif %}{% if texto %}<p>{{ texto }}</p>{% endif %}</div>
 </div>
