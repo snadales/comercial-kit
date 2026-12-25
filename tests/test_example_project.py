@@ -5,6 +5,8 @@ from django.test import TestCase
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
+from comercial_kit.models import ConsumidorToken
+
 
 class TestExampleProject(TestCase):
     def setUp(self):
@@ -20,10 +22,11 @@ class TestExampleProject(TestCase):
         # 1. Comprobar salud
         resp_salud = self.client.get("/v1/salud")
         self.assertEqual(resp_salud.status_code, 200)
-        self.assertEqual(resp_salud.json()["status"], "ok")
+        self.assertEqual(resp_salud.json()["estado"], "ok")
 
         # 2. Comprobar diagnóstico
-        resp_diag = self.client.get("/v1/diagnostico")
+        _, token = ConsumidorToken.crear_token("lector")
+        resp_diag = self.client.get("/v1/diagnostico", HTTP_AUTHORIZATION=f"Bearer {token}")
         self.assertEqual(resp_diag.status_code, 200)
         self.assertEqual(resp_diag.json()["public_host"], "pricing.yarken.cl")
 

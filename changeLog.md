@@ -1,5 +1,30 @@
 # Historial de Cambios (changeLog) — comercial-kit
 
+## [1.2.0] - 2026-12-25
+
+### 1. Intención
+Que `/v1/salud` diga la verdad sobre las fuentes sin mostrar errores internos, y que `/v1/diagnostico` pida identidad.
+
+### 2. Estado Actual
+- `/v1/salud` responde `{estado, bd, version, hora}`. `degradado` (una fuente no responde) da 200; `caido` (sin base de datos), 503. El error queda solo en el log.
+- `/v1/diagnostico` pide token de lectura y agrega `fuentes` y `avisos_abiertos`. Oculta los parámetros cuya clave contenga `token`, `clave`, `secreto` o `password`, y toda referencia `op://`.
+- `comercial_kit.salud.consultar_fuentes({nombre: url})` pide todas las fuentes a la vez, con 2 segundos como máximo en total.
+- El estado de las fuentes se guarda 60 segundos y lo refresca una sola petición.
+
+### 3. Estado Deseado
+Que cada servicio declare sus fuentes en `HEALTH_CHECK_SOURCES_FN` (función o ruta en texto) con el formato `{nombre: {estado, ms, ultima_ok, motivo}}`. Para volver atrás basta fijar `v1.1.0`; no hay migraciones.
+
+### 4. Cambios que un servicio debe revisar
+- **Cambian los campos de `/v1/salud`:** `status` pasa a `estado`, `db` a `bd` y `timestamp` a `hora`. Ya no trae `servicio` ni `fuentes`.
+- **`/v1/diagnostico` sin identidad responde 401.** Revisa los monitores que lo lean.
+- La caché es la `default` de Django, que en memoria es de cada proceso. Con varios procesos, indica una compartida en `HEALTH_CHECK_CACHE`.
+
+### 5. Iteraciones Realizadas
+Pruebas con fuentes y base de datos simuladas.
+
+### 6. Evidencia de Verificación
+Pruebas y cobertura en la CI del PR; `makemigrations --check` sin cambios.
+
 ## [1.1.0] - 2026-12-25
 
 ### 1. Intención
