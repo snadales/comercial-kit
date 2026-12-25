@@ -212,6 +212,8 @@
 }
 .ak-campo input:is([type="checkbox"], [type="radio"]) { width: 24px; min-height: 24px; height: 24px; margin: 10px 0; accent-color: var(--accent); }
 .ak-campo ::placeholder { color: var(--ink-3); opacity: 1; }
+/* Safari no aplica min-height a las listas */
+:is(.ak-campo, .ak-tema) select:not([multiple], [size]) { height: var(--size-touch); }
 .ak-campo--error :is(input, select, textarea) { border: 2px solid var(--crit); }
 .ak-error { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--crit); font-weight: var(--weight-medium); font-size: var(--type-small); }
 .ak-error .ak-icono { width: 20px; height: 20px; }

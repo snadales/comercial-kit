@@ -81,6 +81,8 @@ tr:nth-child(even), .row2 { background: var(--surface); }
 
 input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, .vTextField { min-height: var(--size-touch); border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font-size: var(--type-body); font-family: var(--font-body); }
 input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; accent-color: var(--accent); }
+/* Safari no aplica min-height a las listas */
+select:not([multiple], [size]) { height: var(--size-touch); }
 .errors :is(input, select, textarea) { border: 2px solid var(--crit); }
 .button, input[type="submit"], input[type="button"], .submit-row input, #changelist .actions .button, #changelist #toolbar form input[type="submit"] {
   height: auto;
