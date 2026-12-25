@@ -63,7 +63,10 @@ class AvisoAdmin(SimpleHistoryAdmin):
     list_display = ("codigo", "nivel_badge", "objeto", "origen", "estado", "mensaje_corto", "creado_en")
     list_filter = ("nivel", "estado", "origen")
     search_fields = ("codigo", "objeto", "mensaje")
-    readonly_fields = ("creado_en", "actualizado_en")
+    readonly_fields = (
+        "creado_en", "actualizado_en", "huella", "huella_datos", "veces", "notificado_en", "notificado_clave",
+        "estado", "cerrado_en", "cerrado_por", "motivo_cierre",
+    )
     actions = ["marcar_como_visto", "marcar_como_cerrado"]
 
     def nivel_badge(self, obj):
@@ -86,8 +89,9 @@ class AvisoAdmin(SimpleHistoryAdmin):
 
     @admin.action(description="Marcar como visto")
     def marcar_como_visto(self, request, queryset):
-        queryset.update(estado=Aviso.ESTADO_VISTO)
+        queryset.filter(estado=Aviso.ESTADO_ABIERTO).update(estado=Aviso.ESTADO_VISTO)
 
     @admin.action(description="Marcar como cerrado")
     def marcar_como_cerrado(self, request, queryset):
-        queryset.update(estado=Aviso.ESTADO_CERRADO)
+        for aviso in queryset:
+            aviso.cerrar(request.user, "Cerrado desde la administración")

@@ -7,7 +7,7 @@ from comercial_kit.admin import ParametroAdmin, ConsumidorTokenAdmin, AvisoAdmin
 
 
 class DummyRequest:
-    pass
+    user = "seba"
 
 
 class TestAdmin(TestCase):
@@ -58,4 +58,5 @@ class TestAdmin(TestCase):
 
         self.aviso_admin.marcar_como_cerrado(DummyRequest(), qs)
         a.refresh_from_db()
-        self.assertEqual(a.estado, Aviso.ESTADO_CERRADO)
+        self.assertEqual((a.estado, a.cerrado_por), (Aviso.ESTADO_CERRADO, "seba"))
+        self.assertTrue(a.motivo_cierre)
