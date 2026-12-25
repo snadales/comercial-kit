@@ -2,12 +2,14 @@
 
 import os
 import re
+import time
 import logging
 import requests
 
 logger = logging.getLogger("comercial_kit.op_connect")
 
-_CACHE: dict[str, str] = {}
+CACHE_SEGUNDOS = 15 * 60  # así una clave rotada se toma sin reiniciar el servicio
+_CACHE: dict[str, tuple[float, str]] = {}  # referencia -> (cuándo se leyó, valor)
 _OP_REGEX = re.compile(r"^op://([^/]+)/([^/]+)/(.+)$")
 
 
@@ -27,7 +29,7 @@ def parse_op_reference(ref: str) -> tuple[str, str, str]:
 def get_connect_config() -> tuple[str, str]:
     """Obtiene host y token de 1Password Connect."""
     token = os.environ.get("OP_CONNECT_TOKEN", "").strip()
-    host = os.environ.get("OP_CONNECT_HOST", "http://192.168.60.25:8080").rstrip("/")
+    host = os.environ.get("OP_CONNECT_HOST", "http://host.docker.internal:8080").rstrip("/")
     return host, token
 
 
@@ -38,7 +40,7 @@ def clear_cache():
 
 def set_mock_secret(ref: str, value: str):
     """Establece un secreto mock en caché para tests."""
-    _CACHE[ref] = value
+    _CACHE[ref] = (time.monotonic(), value)
 
 
 def resolve_op_reference(ref: str, use_cache: bool = True) -> str:
@@ -49,8 +51,9 @@ def resolve_op_reference(ref: str, use_cache: bool = True) -> str:
     if not ref.startswith("op://"):
         return ref
 
-    if use_cache and ref in _CACHE:
-        return _CACHE[ref]
+    guardado = _CACHE.get(ref) if use_cache else None
+    if guardado and time.monotonic() - guardado[0] < CACHE_SEGUNDOS:
+        return guardado[1]
 
     vault_name, item_title, field_label = parse_op_reference(ref)
     host, token = get_connect_config()
@@ -108,10 +111,10 @@ def resolve_op_reference(ref: str, use_cache: bool = True) -> str:
         if value is None:
             raise ConnectError(f"Campo '{field_label}' no encontrado en item '{item_title}'")
 
-        _CACHE[ref] = value
+        _CACHE[ref] = (time.monotonic(), value)
         logger.debug("Secreto resuelto y almacenado en caché en memoria para ref")
         return value
 
     except requests.RequestException as e:
-        logger.error("Fallo de red al consultar 1Password Connect: %s", str(e))
-        raise ConnectError(f"Error de conexión con 1Password Connect: {e}") from e
+        logger.error("Fallo de red al consultar 1Password Connect: %s", type(e).__name__)
+        raise ConnectError(f"Error de conexión con 1Password Connect: {type(e).__name__}") from e

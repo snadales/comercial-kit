@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comercial-kit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Estándar común K1–K7 para servicios comerciales Navarino (Precios y Promociones)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,4 +33,5 @@ comercial_kit = [
     "templates/**/*.html",
     "static/**/*.css",
     "static/**/*.svg",
+    "static/**/*.ico",
 ]

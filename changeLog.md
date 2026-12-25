@@ -1,5 +1,31 @@
 # Historial de Cambios (changeLog) — comercial-kit
 
+## [1.1.0] - 2026-12-25
+
+### 1. Intención
+Avisos sin duplicados, con cierre y motivo, y envío real al canal de notificaciones. Agrega el logo y los iconos de Agora.
+
+### 2. Estado Actual
+- `Aviso.registrar`, `Aviso.cerrar` y `Aviso.resolver`, con una sola fila sin cerrar por problema.
+- `HubAlertasAdapter.enviar_critico` publica con el contrato v=1 y devuelve `True` solo si el canal lo acepta (2xx).
+- 1Password Connect: dirección por defecto con nombre de host y caché de 15 minutos.
+- Logo e iconos de Agora v0.1.0 en `static/comercial_kit/svg/agora/`. Ninguna plantilla los usa todavía.
+
+### 3. Estado Deseado
+Que cada servicio suba la versión en su propio `pyproject.toml`. La migración `0002` solo agrega columnas; para volver atrás basta fijar `v1.0.0`.
+
+### 4. Cambios que un servicio debe revisar
+- **`Aviso.save()` ya no envía nada.** El servicio llama a `enviar_critico` cuando corresponde.
+- El envío necesita los parámetros `alertas.url` y `alertas.token_ref` (referencia `op://`). Sin ellos no envía y devuelve `False`.
+- La acción «cerrar» del administrador guarda quién cerró y un motivo fijo.
+- Los avisos abiertos anteriores se reconocen por origen, código y objeto, y reciben su huella al registrarse de nuevo.
+
+### 5. Iteraciones Realizadas
+Pruebas con un servidor HTTP falso local; ninguna llama al canal real.
+
+### 6. Evidencia de Verificación
+Pruebas y cobertura en la CI del PR; `makemigrations --check` sin cambios.
+
 ## [1.0.0] - 2026-11-03
 
 ### 1. Intención

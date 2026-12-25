@@ -1,5 +1,6 @@
 """Pruebas exhaustivas para op_connect.py."""
 
+import os
 from unittest.mock import patch, MagicMock
 from django.test import SimpleTestCase
 import requests
@@ -7,6 +8,7 @@ from comercial_kit.op_connect import (
     parse_op_reference,
     resolve_op_reference,
     clear_cache,
+    get_connect_config,
     ConnectError,
     set_mock_secret,
 )
@@ -76,3 +78,27 @@ class TestOpConnect(SimpleTestCase):
         with patch.dict("os.environ", {"OP_CONNECT_TOKEN": "token-test"}):
             with self.assertRaises(ConnectError):
                 resolve_op_reference("op://IA/item/campo", use_cache=False)
+
+    def test_error_de_red_no_muestra_la_direccion(self):
+        error = requests.RequestException("http://servidor-interno:8080 no responde")
+        with patch.dict("os.environ", {"OP_CONNECT_TOKEN": "token-test"}), patch("requests.get", side_effect=error):
+            with self.assertRaises(ConnectError) as falla:
+                resolve_op_reference("op://IA/item/campo", use_cache=False)
+        self.assertNotIn("servidor-interno", str(falla.exception))
+
+    def test_host_por_defecto_y_por_variable(self):
+        with patch.dict("os.environ"):
+            os.environ.pop("OP_CONNECT_HOST", None)
+            self.assertEqual(get_connect_config()[0], "http://host.docker.internal:8080")
+            os.environ["OP_CONNECT_HOST"] = "http://connect.test:8080/"
+            self.assertEqual(get_connect_config()[0], "http://connect.test:8080")
+
+    def test_la_cache_vence_a_los_15_minutos(self):
+        ref = "op://IA/item/campo"
+        with patch("comercial_kit.op_connect.time.monotonic", return_value=1000.0) as reloj:
+            set_mock_secret(ref, "valor")
+            reloj.return_value = 1000.0 + 899
+            self.assertEqual(resolve_op_reference(ref), "valor")
+            reloj.return_value = 1000.0 + 900
+            with patch.dict("os.environ", {"OP_CONNECT_TOKEN": ""}), self.assertRaises(ConnectError):
+                resolve_op_reference(ref)
