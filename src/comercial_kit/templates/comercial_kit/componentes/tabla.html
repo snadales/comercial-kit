@@ -1,0 +1,7 @@
+{% load comercial_kit %}{% comment %}titulo · columnas: [{texto, numero, orden}] · filas: lista de listas. La primera celda de cada fila es su encabezado.{% endcomment %}<div class="ak-tabla" role="region" aria-label="{{ titulo }}" tabindex="0">
+  <table>
+    <caption>{{ titulo }}</caption>
+    <thead><tr>{% for columna in columnas %}<th scope="col"{% if columna.numero %} class="ak-num"{% endif %}{% if columna.orden %} aria-sort="{{ columna.orden }}"{% endif %}>{{ columna.texto }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for fila in filas %}<tr>{% for celda, numero in fila|kit_con_columnas:columnas %}{% if forloop.first %}<th scope="row">{{ celda }}</th>{% else %}<td{% if numero %} class="ak-num"{% endif %}>{{ celda }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+</div>

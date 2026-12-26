@@ -1,0 +1,6 @@
+{% comment %}titulo · texto · cifra · nota. Para contenido libre usa la clase ak-tarjeta.{% endcomment %}<section class="ak-tarjeta">
+  <h2>{{ titulo }}</h2>
+  {% if cifra %}<p class="ak-cifra">{{ cifra }}</p>{% endif %}
+  {% if texto %}<p>{{ texto }}</p>{% endif %}
+  {% if nota %}<p class="ak-nota">{{ nota }}</p>{% endif %}
+</section>

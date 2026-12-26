@@ -1,0 +1,52 @@
+{% extends "comercial_kit/base.html" %}
+{% load comercial_kit %}
+{% block title %}Componentes · Agora{% endblock %}
+{% block nav_links %}
+<a href="#acciones" aria-current="page">{% kit_icono "reportes" %}Componentes</a>
+<a href="#avisos">{% kit_icono "alerta" %}Avisos <span class="ak-cuenta">3<span class="ak-solo-lector"> abiertos</span></span></a>
+<a href="#campos">{% kit_icono "ajustes" %}Campos</a>
+{% endblock %}
+{% block content %}
+<div><h1>Componentes</h1><p>Ejemplos con datos inventados. Esta página existe solo en desarrollo.</p></div>
+
+<section class="ak-tarjeta" id="acciones">
+  <h2>Botones y confirmación</h2>
+  <div class="ak-acciones">
+    {% include "comercial_kit/componentes/boton.html" with texto="Consultar precios" %}
+    {% include "comercial_kit/componentes/boton.html" with texto="Limpiar" variante="secundario" %}
+    {% include "comercial_kit/componentes/boton.html" with texto="Cancelar campaña" variante="peligro" abre="cancelar" %}
+    {% include "comercial_kit/componentes/boton.html" with texto="Consultando precios…" variante="secundario" cargando=True %}
+  </div>
+</section>
+
+<section class="ak-tarjeta">
+  <h2>Etiquetas de estado</h2>
+  <div class="ak-acciones">{% for estado in estados %}{% kit_estado estado %}{% endfor %}</div>
+  <p>Un valor calculado va sin etiqueta: $19.990</p>
+</section>
+
+<div class="ak-rejilla">
+  {% include "comercial_kit/componentes/tarjeta.html" with titulo="Precio normal" cifra="$19.990" nota="Leído hoy a las 09:15" %}
+  <section class="ak-tarjeta"><h2>Ganancia por unidad</h2>{% include "comercial_kit/componentes/estimado.html" with valor="$3.450" base="El costo de envío se estimó con la tarifa de un producto de tamaño parecido." %}</section>
+  <section class="ak-tarjeta"><h2>Precio mínimo de 30 días</h2>{% include "comercial_kit/componentes/sin_dato.html" with motivo="El canal no respondió hoy a las 09:15. Vuelve a consultar en unos minutos." %}</section>
+</div>
+
+<section class="ak-tarjeta" id="campos">
+  <h2>Campos</h2>
+  <form class="ak-rejilla" novalidate>{% for campo in formulario %}{% include "comercial_kit/componentes/campo.html" %}{% endfor %}</form>
+</section>
+
+<section class="ak-mensajes" id="avisos" aria-label="Avisos">
+  {% include "comercial_kit/componentes/aviso.html" with nivel="info" titulo="Datos de ayer" texto="La última lectura fue el 24 de diciembre a las 18:00." %}
+  {% include "comercial_kit/componentes/aviso.html" with nivel="exito" titulo="Campaña registrada" texto="Quedó guardada con 3 productos." %}
+  {% include "comercial_kit/componentes/aviso.html" with nivel="alerta" titulo="Descuento muy corto" texto="La campaña dura menos de un día." %}
+  {% include "comercial_kit/componentes/aviso.html" with nivel="critica" titulo="No pudimos consultar los precios" texto="Lo que escribiste sigue aquí. Inténtalo de nuevo en unos minutos." %}
+</section>
+
+{% include "comercial_kit/componentes/tabla.html" with titulo="Campañas" columnas=columnas filas=filas %}
+{% kit_paginacion pagina "campañas" "pagina" %}
+
+{% include "comercial_kit/componentes/vacio.html" with titulo="Todavía no hay campañas" texto="Registra la primera para revisar su precio." accion="Registrar campaña" url="#acciones" %}
+
+{% include "comercial_kit/componentes/confirmacion.html" with id="cancelar" titulo="¿Cancelar la campaña?" texto="No cambia el precio en el canal." accion="Cancelar campaña" peligro=True %}
+{% endblock %}

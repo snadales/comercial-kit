@@ -1,5 +1,31 @@
 # Historial de Cambios (changeLog) — comercial-kit
 
+## [1.3.0] - 2026-12-25
+
+### 1. Intención
+Que un servicio pueda usar la marca Agora completa, con pantallas y administrador iguales, claros y accesibles.
+
+### 2. Estado Actual
+- `COMERCIAL_KIT_MARCA = "agora"` activa el tema. Sin ese ajuste todo se ve igual que en `v1.2.0`.
+- Tokens del brandbook v0.1.0, tema claro y oscuro, fuentes propias, logo, iconos y favicon.
+- Base de página con barra lateral desde 1024 px y menú plegado en pantallas menores.
+- Componentes: botón, campo, tarjeta, tabla, aviso, vacío, paginación, confirmación, estado, estimado y sin dato. Se ven en `/_componentes` (solo en desarrollo).
+- Administrador con los mismos colores y el mismo selector de tema.
+
+### 3. Estado Deseado
+Que cada servicio suba la versión y active la marca en su `settings.py`. No hay migraciones; para volver atrás basta quitar el ajuste o fijar `v1.2.0`.
+
+### 4. Cambios que un servicio debe revisar
+- Quien no active la marca no tiene que hacer nada.
+- Con la marca activa, una plantilla `admin/base_site.html` propia del servicio gana a la del kit: hay que quitarla.
+- Una marca desconocida se avisa con `comercial_kit.E001` en `manage.py check`.
+
+### 5. Iteraciones Realizadas
+Revisión en 320, 390, 820 y 1440 px, claro y oscuro, con teclado, zoom de 200 %, escala de grises y sin JavaScript.
+
+### 6. Evidencia de Verificación
+Pruebas de contraste, de archivos de marca y de pantallas en la CI del PR; axe sin faltas serias ni críticas.
+
 ## [1.2.0] - 2026-12-25
 
 ### 1. Intención

@@ -1,22 +1,28 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static comercial_kit %}
 
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Navarino Servicios Comerciales{% endblock %}
+{% block title %}{% kit_marca as marca %}{% if subtitle %}{{ subtitle }} | {% endif %}{% if marca == 'agora' %}{{ title }} · {{ site_title|default:"Administración" }} · Agora{% else %}{{ title }} | Navarino Servicios Comerciales{% endif %}{% endblock %}
+
+{% block dark-mode-vars %}{% kit_marca as marca %}{% if marca != 'agora' %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block extrahead %}
   {{ block.super }}
-  <link rel="stylesheet" type="text/css" href="{% static 'comercial_kit/css/navarino_admin.css' %}">
+  {% kit_marca as marca %}{% if marca == 'agora' %}{% include "comercial_kit/_cabeza_agora.html" %}
+  <link rel="stylesheet" href="{% static 'comercial_kit/css/agora_admin.css' %}">{% else %}<link rel="stylesheet" type="text/css" href="{% static 'comercial_kit/css/navarino_admin.css' %}">{% endif %}
 {% endblock %}
 
-{% block branding %}
-<div id="site-name">
+{% block branding %}{% kit_marca as marca %}
+{% if marca == 'agora' %}<div id="site-name"><a href="{% url 'admin:index' %}">{% include "comercial_kit/_lockup.html" %}</a></div>
+{% if site_header %}<p class="ak-servicio">{{ site_header }}</p>{% endif %}{% else %}<div id="site-name">
   <a href="{% url 'admin:index' %}">
     <img src="/marca-navarino/navarino-logo-negativo.svg"
          onerror="this.onerror=null;this.src='{% static 'comercial_kit/svg/navarino-logo-negativo.svg' %}';"
          alt="Navarino"
          class="navarino-logo-img">
   </a>
-</div>
+</div>{% endif %}
 {% endblock %}
+
+{% block userlinks %}{% kit_marca as marca %}{{ block.super }}{% if marca == 'agora' %}{% include "comercial_kit/_tema.html" %}{% endif %}{% endblock %}
 
 {% block nav-global %}{% endblock %}

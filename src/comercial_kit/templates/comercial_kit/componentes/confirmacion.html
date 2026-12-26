@@ -1,0 +1,12 @@
+{% comment %}id · titulo · texto · accion · url · peligro · formulario. Se abre con un botón «abre=id». Sin url, el botón solo cierra.{% endcomment %}<dialog class="ak-dialogo" id="{{ id }}" aria-modal="true" aria-labelledby="{{ id }}-titulo" aria-describedby="{{ id }}-texto">
+  <form method="{% if url %}post{% else %}dialog{% endif %}"{% if url %} action="{{ url }}"{% endif %}>
+    {% if url %}{% csrf_token %}{% endif %}
+    <h2 id="{{ id }}-titulo">{{ titulo }}</h2>
+    <p id="{{ id }}-texto">{{ texto }}</p>
+    {% for campo in formulario %}{% include "comercial_kit/componentes/campo.html" %}{% endfor %}
+    <div class="ak-acciones ak-acciones--fin">
+      <button type="button" class="ak-boton ak-boton--secundario" data-ak-cierra>Volver</button>
+      <button type="submit" class="ak-boton{% if peligro %} ak-boton--peligro{% endif %}">{{ accion }}</button>
+    </div>
+  </form>
+</dialog>

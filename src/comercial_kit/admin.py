@@ -3,7 +3,9 @@
 from django.contrib import admin, messages
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
+from comercial_kit.marca import es_agora
 from comercial_kit.models import Parametro, ConsumidorToken, Aviso
+from comercial_kit.templatetags.comercial_kit import kit_estado
 
 
 @admin.register(Parametro)
@@ -58,6 +60,9 @@ class ConsumidorTokenAdmin(SimpleHistoryAdmin):
         queryset.update(activo=True)
 
 
+ESTADO_POR_NIVEL = {Aviso.NIVEL_INFO: "info", Aviso.NIVEL_AVISO: "alerta", Aviso.NIVEL_CRITICO: "critica"}
+
+
 @admin.register(Aviso)
 class AvisoAdmin(SimpleHistoryAdmin):
     list_display = ("codigo", "nivel_badge", "objeto", "origen", "estado", "mensaje_corto", "creado_en")
@@ -70,6 +75,8 @@ class AvisoAdmin(SimpleHistoryAdmin):
     actions = ["marcar_como_visto", "marcar_como_cerrado"]
 
     def nivel_badge(self, obj):
+        if es_agora():
+            return kit_estado(ESTADO_POR_NIVEL.get(obj.nivel, "info"), obj.get_nivel_display())
         colores = {
             Aviso.NIVEL_INFO: "#8A9AA8",
             Aviso.NIVEL_AVISO: "#E65C00",

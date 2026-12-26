@@ -1,0 +1,3 @@
+{% load comercial_kit %}{% if messages %}<div class="ak-mensajes">
+  {% for mensaje in messages %}{% with mensaje.tags|kit_nivel_mensaje as nivel %}{% include "comercial_kit/componentes/aviso.html" with nivel=nivel texto=mensaje only %}{% endwith %}{% endfor %}
+</div>{% endif %}

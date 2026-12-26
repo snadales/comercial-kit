@@ -1,0 +1,8 @@
+<nav class="ak-paginacion" aria-label="Paginación">
+  <p>{{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }} {{ nombre }}</p>
+  {% if pagina.has_other_pages %}<ul>
+    {% if anterior %}<li><a href="{{ anterior }}" rel="prev">Anterior</a></li>{% endif %}
+    {% for n in numeros %}<li>{% if n.numero == pagina.number %}<a href="{{ n.url }}" aria-current="page"><span class="ak-solo-lector">Página </span>{{ n.numero }}</a>{% elif n.url %}<a href="{{ n.url }}"><span class="ak-solo-lector">Página </span>{{ n.numero }}</a>{% else %}<span class="ak-elipsis" aria-hidden="true">{{ n.numero }}</span>{% endif %}</li>
+    {% endfor %}{% if siguiente %}<li><a href="{{ siguiente }}" rel="next">Siguiente</a></li>{% endif %}
+  </ul>{% endif %}
+</nav>

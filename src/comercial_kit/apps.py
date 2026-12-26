@@ -7,5 +7,8 @@ class ComercialKitConfig(AppConfig):
     verbose_name = "Comercial Kit Navarino"
 
     def ready(self):
-        # Asegurar inicialización y chequeos si corresponde
-        pass
+        # Importarlo también registra su comprobación
+        from comercial_kit.marca import es_agora
+
+        if es_agora():
+            self.verbose_name = "Avisos y parámetros"

@@ -1,0 +1,6 @@
+{% load comercial_kit %}{% comment %}campo: campo de un formulario de Django. Django enlaza la ayuda y el error con aria-describedby.{% endcomment %}<div class="ak-campo{% if campo.errors %} ak-campo--error{% endif %}">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required %} <span class="ak-opcional">(opcional)</span>{% endif %}</label>
+  {% if campo.help_text %}<p class="ak-ayuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  {{ campo }}
+  {% if campo.errors %}<p class="ak-error" id="{{ campo.auto_id }}_error">{% kit_icono "critica" %}<span>{{ campo.errors|join:" " }}</span></p>{% endif %}
+</div>
